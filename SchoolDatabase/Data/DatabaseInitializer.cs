@@ -20,14 +20,14 @@ internal class DatabaseInitializer
         using var connection = new SqlConnection(master);
         connection.Open();
 
-        string query = "SELECT DB_ID(N'SchoolDb')";
-        using var check = new SqlCommand(query, connection);
+        string checkSql = "SELECT DB_ID(N'SchoolDb')";
+        using var checkCommand = new SqlCommand(checkSql, connection);
 
-        if (check.ExecuteScalar() == DBNull.Value)
+        if (checkCommand.ExecuteScalar() == DBNull.Value)
         {
-            query = "CREATE DATABASE [SchoolDb]";
-            using var create = new SqlCommand(query, connection);
-            create.ExecuteNonQuery();
+            string createSql = "CREATE DATABASE [SchoolDb]";
+            using var createCommand = new SqlCommand(createSql, connection);
+            createCommand.ExecuteNonQuery();
         }
     }
 
@@ -112,9 +112,9 @@ internal class DatabaseInitializer
         using var connection = new SqlConnection(_connectionString);
         connection.Open();
 
-        foreach (string query in tables)
+        foreach (string sql in tables)
         {
-            using var command = new SqlCommand(query, connection);
+            using var command = new SqlCommand(sql, connection);
             command.ExecuteNonQuery();
         }
     }
