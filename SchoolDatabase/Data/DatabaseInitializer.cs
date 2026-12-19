@@ -121,6 +121,98 @@ internal class DatabaseInitializer
 
     private void Seed()
     {
+        string[] inserts =
+        [
+            """
+            INSERT INTO dbo.Staff(FirstName, LastName, SocialSecurityNumber, Position)
+            VALUES
+                (N'Anna', N'Andersson', '19950318-0906', N'Principal'),
+                (N'Bert', N'Bengtsson', '19730922-3455', N'Administrator'),
+                (N'Casper', N'Carlsson', '19881130-9132', N'Teacher'),
+                (N'Daniella', N'Danielsson', '19770211-2222', N'Teacher'),
+                (N'Elvira', N'Ek', '20001212-1212', N'Teacher');
+            """,
+            """
+            INSERT INTO dbo.SchoolClass(Name, MentorId)
+            VALUES
+                (N'NA26', 3),
+                (N'TE26', 4),
+                (N'EK26', 5),
+                (N'SA26', 3);
+            """,
+            """
+            INSERT INTO dbo.Student(FirstName, LastName, SocialSecurityNumber, ClassId)
+            VALUES
+                (N'Fredrik', N'Fredriksson', '20090619-3146', 1),
+                (N'Gunilla', N'Gustavsson', '20090723-4456', 2),
+                (N'Hanna', N'Hansson', '20091212-9843', 3),
+                (N'Isak', N'Isaksson', '20090101-1111', 4),
+                (N'Jesper', N'Jakobsson', '20090823-7843', 4),
+                (N'Karin', N'Karlsson', '20090723-4321', 3),
+                (N'Liam', N'Larsson', '20090414-0987', 2),
+                (N'Martin', N'Mörk', '20090227-3724', 1);
+            """,
+            """
+            INSERT INTO dbo.Course(Name)
+            VALUES
+                (N'Matematik 1c'),
+                (N'Svenska 1'),
+                (N'Engelska 1'),
+                (N'Samhällskunskap 1b');
+            """,
+            """
+            INSERT INTO dbo.Grade(GradeLetter, GradeDate, StudentId, CourseId, TeacherId)
+            VALUES
+            ('A', '2026-11-19', 1, 1, 1),
+            ('B', '2026-11-28', 1, 2, 3),
+            ('D', '2026-12-14', 1, 3, 2),
+            ('F', '2026-12-11', 1, 4, 3),
+            ('F', '2026-11-18', 2, 1, 1),
+            ('E', '2026-12-02', 2, 2, 3),
+            ('C', '2026-12-14', 2, 3, 2),
+            ('C', '2026-12-13', 2, 4, 3),
+            ('A', '2026-11-17', 3, 1, 1),
+            ('D', '2026-11-29', 3, 2, 3),
+            ('C', '2026-12-09', 3, 3, 2),
+            ('E', '2026-12-09', 3, 4, 3),
+            ('F', '2026-11-21', 4, 1, 1),
+            ('E', '2026-11-30', 4, 2, 3),
+            ('E', '2026-12-19', 4, 3, 2),
+            ('E', '2026-12-17', 4, 4, 3),
+            ('D', '2026-11-22', 5, 1, 1),
+            ('E', '2026-11-28', 5, 2, 3),
+            ('C', '2026-12-13', 5, 3, 2),
+            ('B', '2026-12-12', 5, 4, 3),
+            ('F', '2026-11-16', 6, 1, 1),
+            ('E', '2026-11-28', 6, 2, 3),
+            ('C', '2026-12-11', 6, 3, 2),
+            ('A', '2026-12-18', 6, 4, 3),
+            ('B', '2026-11-29', 7, 1, 1),
+            ('B', '2026-11-29', 7, 2, 3),
+            ('E', '2026-12-10', 7, 3, 2),
+            ('E', '2026-12-10', 7, 4, 3),
+            ('C', '2026-11-19', 8, 1, 1),
+            ('D', '2026-11-28', 8, 2, 3),
+            ('C', '2026-12-14', 8, 3, 2),
+            ('B', '2026-12-11', 8, 4, 3);
+            """
+        ];
 
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+
+        string checkSql = "SELECT COUNT(*) FROM dbo.Staff";
+        using var checkCommand = new SqlCommand(checkSql, connection);
+
+        if ((int)checkCommand.ExecuteScalar() > 0)
+        {
+            return;
+        }
+
+        foreach (string sql in inserts)
+        {
+            using var command = new SqlCommand(sql, connection);
+            command.ExecuteNonQuery();
+        }
     }
 }
