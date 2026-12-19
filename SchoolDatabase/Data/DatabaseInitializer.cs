@@ -1,0 +1,218 @@
+﻿using Microsoft.Data.SqlClient;
+
+namespace SchoolDatabase.Data;
+
+internal class DatabaseInitializer
+{
+    private readonly string _connectionString = @"Data Source=(localdb)\MSSQLLocalDB;Database=SchoolDb;Integrated Security=True;Trust Server Certificate=True;";
+
+    public void Initialize()
+    {
+        CreateDatabase();
+        CreateTables();
+        Seed();
+    }
+
+    private void CreateDatabase()
+    {
+        string master = _connectionString.Replace("Database=SchoolDb", "Database=master");
+
+        using var connection = new SqlConnection(master);
+        connection.Open();
+
+        string checkSql = "SELECT DB_ID(N'SchoolDb')";
+        using var checkCommand = new SqlCommand(checkSql, connection);
+
+        if (checkCommand.ExecuteScalar() == DBNull.Value)
+        {
+            string createSql = "CREATE DATABASE [SchoolDb]";
+            using var createCommand = new SqlCommand(createSql, connection);
+            createCommand.ExecuteNonQuery();
+        }
+    }
+
+    private void CreateTables()
+    {
+        string[] tables =
+        [
+            """
+            IF OBJECT_ID(N'dbo.Staff', N'U') IS NULL
+            BEGIN
+            	CREATE TABLE dbo.Staff(
+            		StaffId INT IDENTITY(1,1) PRIMARY KEY,
+            		FirstName NVARCHAR(50) NOT NULL,
+                    LastName NVARCHAR(50) NOT NULL,
+                    SocialSecurityNumber VARCHAR(13) NOT NULL UNIQUE,
+                    Position NVARCHAR(50) NOT NULL
+            	);
+            END;
+            """,
+            """
+            IF OBJECT_ID(N'dbo.SchoolClass', N'U') IS NULL
+            BEGIN
+            	CREATE TABLE dbo.SchoolClass(
+            		ClassId INT IDENTITY(1,1) PRIMARY KEY,
+                    Name NVARCHAR(20) NOT NULL UNIQUE,
+                    MentorId INT NOT NULL,
+                        CONSTRAINT FK_Class_Staff
+                        FOREIGN KEY (MentorId)
+                        REFERENCES dbo.Staff(StaffId)
+            	);
+            END;
+            """,
+            """
+            IF OBJECT_ID(N'dbo.Student', N'U') IS NULL
+            BEGIN
+            	CREATE TABLE dbo.Student(
+            		StudentId INT IDENTITY(1,1) PRIMARY KEY,
+            		FirstName NVARCHAR(50) NOT NULL,
+                    LastName NVARCHAR(50) NOT NULL,
+                    SocialSecurityNumber VARCHAR(13) NOT NULL UNIQUE,
+                    ClassId INT NOT NULL,
+                        CONSTRAINT FK_Student_Class
+                        FOREIGN KEY (ClassId)
+                        REFERENCES dbo.SchoolClass(ClassId)
+            	);
+            END;
+            """,
+            """
+            IF OBJECT_ID(N'dbo.Course', N'U') IS NULL
+            BEGIN
+            	CREATE TABLE dbo.Course(
+            		CourseId INT IDENTITY(1,1) PRIMARY KEY,
+            		Name NVARCHAR(100) NOT NULL UNIQUE
+            	);
+            END;
+            """,
+            """
+            IF OBJECT_ID(N'dbo.Grade', N'U') IS NULL
+            BEGIN
+            	CREATE TABLE dbo.Grade(
+            		GradeId INT IDENTITY(1,1) PRIMARY KEY,
+            		GradeLetter VARCHAR(1) NOT NULL,
+                    GradeDate DATE NOT NULL,
+                    StudentId INT NOT NULL,
+                        CONSTRAINT FK_Grade_Student
+                        FOREIGN KEY (StudentId)
+                        REFERENCES dbo.Student(StudentId),
+                    CourseId INT NOT NULL,
+                        CONSTRAINT FK_Grade_Course
+                        FOREIGN KEY (CourseId)
+                        REFERENCES dbo.Course(CourseId),
+                    TeacherId INT NOT NULL,
+                        CONSTRAINT FK_Grade_Staff
+                        FOREIGN KEY (TeacherId)
+                        REFERENCES dbo.Staff(StaffId),
+                    UNIQUE (StudentId, CourseId)
+            	);
+            END;
+            """
+        ];
+
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+
+        foreach (string sql in tables)
+        {
+            using var command = new SqlCommand(sql, connection);
+            command.ExecuteNonQuery();
+        }
+    }
+
+    private void Seed()
+    {
+        string[] inserts =
+        [
+            """
+            INSERT INTO dbo.Staff(FirstName, LastName, SocialSecurityNumber, Position)
+            VALUES
+                (N'Anna', N'Andersson', '19950318-0906', N'Principal'),
+                (N'Bert', N'Bengtsson', '19730922-3455', N'Administrator'),
+                (N'Casper', N'Carlsson', '19881130-9132', N'Teacher'),
+                (N'Daniella', N'Danielsson', '19770211-2222', N'Teacher'),
+                (N'Elvira', N'Ek', '20001212-1212', N'Teacher');
+            """,
+            """
+            INSERT INTO dbo.SchoolClass(Name, MentorId)
+            VALUES
+                (N'NA26', 3),
+                (N'TE26', 4),
+                (N'EK26', 5),
+                (N'SA26', 3);
+            """,
+            """
+            INSERT INTO dbo.Student(FirstName, LastName, SocialSecurityNumber, ClassId)
+            VALUES
+                (N'Fredrik', N'Fredriksson', '20090619-3146', 1),
+                (N'Gunilla', N'Gustavsson', '20090723-4456', 2),
+                (N'Hanna', N'Hansson', '20091212-9843', 3),
+                (N'Isak', N'Isaksson', '20090101-1111', 4),
+                (N'Jesper', N'Jakobsson', '20090823-7843', 4),
+                (N'Karin', N'Karlsson', '20090723-4321', 3),
+                (N'Liam', N'Larsson', '20090414-0987', 2),
+                (N'Martin', N'Mörk', '20090227-3724', 1);
+            """,
+            """
+            INSERT INTO dbo.Course(Name)
+            VALUES
+                (N'Matematik 1c'),
+                (N'Svenska 1'),
+                (N'Engelska 1'),
+                (N'Samhällskunskap 1b');
+            """,
+            """
+            INSERT INTO dbo.Grade(GradeLetter, GradeDate, StudentId, CourseId, TeacherId)
+            VALUES
+            ('A', '2026-11-19', 1, 1, 1),
+            ('B', '2026-11-28', 1, 2, 3),
+            ('D', '2026-12-14', 1, 3, 2),
+            ('F', '2026-12-11', 1, 4, 3),
+            ('F', '2026-11-18', 2, 1, 1),
+            ('E', '2026-12-02', 2, 2, 3),
+            ('C', '2026-12-14', 2, 3, 2),
+            ('C', '2026-12-13', 2, 4, 3),
+            ('A', '2026-11-17', 3, 1, 1),
+            ('D', '2026-11-29', 3, 2, 3),
+            ('C', '2026-12-09', 3, 3, 2),
+            ('E', '2026-12-09', 3, 4, 3),
+            ('F', '2026-11-21', 4, 1, 1),
+            ('E', '2026-11-30', 4, 2, 3),
+            ('E', '2026-12-19', 4, 3, 2),
+            ('E', '2026-12-17', 4, 4, 3),
+            ('D', '2026-11-22', 5, 1, 1),
+            ('E', '2026-11-28', 5, 2, 3),
+            ('C', '2026-12-13', 5, 3, 2),
+            ('B', '2026-12-12', 5, 4, 3),
+            ('F', '2026-11-16', 6, 1, 1),
+            ('E', '2026-11-28', 6, 2, 3),
+            ('C', '2026-12-11', 6, 3, 2),
+            ('A', '2026-12-18', 6, 4, 3),
+            ('B', '2026-11-29', 7, 1, 1),
+            ('B', '2026-11-29', 7, 2, 3),
+            ('E', '2026-12-10', 7, 3, 2),
+            ('E', '2026-12-10', 7, 4, 3),
+            ('C', '2026-11-19', 8, 1, 1),
+            ('D', '2026-11-28', 8, 2, 3),
+            ('C', '2026-12-14', 8, 3, 2),
+            ('B', '2026-12-11', 8, 4, 3);
+            """
+        ];
+
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+
+        string checkSql = "SELECT COUNT(*) FROM dbo.Staff";
+        using var checkCommand = new SqlCommand(checkSql, connection);
+
+        if ((int)checkCommand.ExecuteScalar() > 0)
+        {
+            return;
+        }
+
+        foreach (string sql in inserts)
+        {
+            using var command = new SqlCommand(sql, connection);
+            command.ExecuteNonQuery();
+        }
+    }
+}
