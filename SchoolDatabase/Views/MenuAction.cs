@@ -1,13 +1,30 @@
-﻿namespace SchoolDatabase.Views;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace SchoolDatabase.Views;
 
 internal enum MenuAction
 {
+    [Display(Name = "Show all students")]
     ShowStudents,
+
+    [Display(Name = "Show students in a class")]
     ShowStudentsInClass,
+
+    [Display(Name = "Show student count for every class")]
     ShowStudentCountPerClass,
-    ShowCourseStatistics,
+
+    [Display(Name = "Show all staff")]
     ShowStaff,
+
+    [Display(Name = "Show course statistics")]
+    ShowCourseStatistics,
+
+    [Display(Name = "Add new student")]
     AddStudent,
+
+    [Display(Name = "Add new staff-member")]
     AddStaff,
+
+    [Display(Name = "Exit")]
     Exit
 }
