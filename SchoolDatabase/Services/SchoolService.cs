@@ -62,4 +62,18 @@ internal class SchoolService(SchoolDbContext context)
         _context.Students.Add(student);
         _context.SaveChanges();
     }
+
+    public void AddStaff(StaffDto dto)
+    {
+        var staff = new Staff
+        {
+            FirstName = dto.FirstName,
+            LastName = dto.LastName,
+            SocialSecurityNumber = dto.SocialSecurityNumber,
+            Position = dto.Position
+        };
+
+        _context.Staff.Add(staff);
+        _context.SaveChanges();
+    }
 }
