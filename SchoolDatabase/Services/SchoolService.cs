@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using SchoolDatabase.Data;
 using SchoolDatabase.Dtos;
 using SchoolDatabase.Models;
@@ -8,6 +9,7 @@ namespace SchoolDatabase.Services;
 internal class SchoolService(SchoolDbContext context)
 {
     private readonly SchoolDbContext _context = context;
+    private readonly string _connectionString = @"Data Source=(localdb)\MSSQLLocalDB;Database=SchoolDb;Integrated Security=True;Trust Server Certificate=True;";
 
     public IReadOnlyList<Student> GetAllStudents(StudentSortKey sortKey, SortDirection direction)
     {
@@ -75,5 +77,38 @@ internal class SchoolService(SchoolDbContext context)
 
         _context.Staff.Add(staff);
         _context.SaveChanges();
+    }
+
+    public IReadOnlyList<ClassStudentCountDto> GetStudentCountPerClass()
+    {
+        var dtos = new List<ClassStudentCountDto>();
+
+        string sql =
+            """
+            SELECT SchoolClass.Name,
+                COUNT(Student.StudentId) AS StudentCount,
+                Staff.FirstName + N' ' + Staff.LastName AS MentorName
+            FROM SchoolClass
+            INNER JOIN Staff ON Staff.StaffId = SchoolClass.MentorId
+            LEFT JOIN Student ON Student.ClassId = SchoolClass.ClassId
+            GROUP BY SchoolClass.Name, Staff.FirstName, Staff.LastName
+            ORDER BY SchoolClass.Name
+            """;
+
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+
+        using var command = new SqlCommand(sql, connection);
+        using SqlDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            dtos.Add(new ClassStudentCountDto(
+                reader.GetString(0),
+                reader.GetInt32(1),
+                reader.GetString(2)));
+        }
+
+        return dtos;
     }
 }
