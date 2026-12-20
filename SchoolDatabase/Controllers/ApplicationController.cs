@@ -1,4 +1,5 @@
-﻿using SchoolDatabase.Models;
+﻿using SchoolDatabase.Dtos;
+using SchoolDatabase.Models;
 using SchoolDatabase.Services;
 using SchoolDatabase.Views;
 
@@ -36,6 +37,7 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     break;
 
                 case MenuAction.AddStudent:
+                    AddStudent();
                     break;
 
                 case MenuAction.AddStaff:
@@ -71,5 +73,19 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
         string? position = _view.ReadPositionFilter();
         IReadOnlyList<Staff> staff = _service.GetStaff(position);
         _view.ShowStaff(staff);
+    }
+
+    private void AddStudent()
+    {
+        IReadOnlyList<SchoolClass> classes = _service.GetAllClasses();
+        SchoolClass schoolClass = _view.ReadClass(classes);
+
+        var dto = new StudentDto(
+            _view.ReadString("First name:"),
+            _view.ReadString("Last name:"),
+            _view.ReadSocialSecurityNumber(),
+            schoolClass.ClassId);
+
+        _service.AddStudent(dto);
     }
 }
