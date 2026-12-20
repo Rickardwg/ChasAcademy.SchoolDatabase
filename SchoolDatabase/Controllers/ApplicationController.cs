@@ -41,6 +41,7 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     break;
 
                 case MenuAction.AddStaff:
+                    AddStaff();
                     break;
 
                 case MenuAction.Exit:
@@ -87,5 +88,16 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
             schoolClass.ClassId);
 
         _service.AddStudent(dto);
+    }
+
+    private void AddStaff()
+    {
+        var dto = new StaffDto(
+            _view.ReadString("First name:"),
+            _view.ReadString("Last name:"),
+            _view.ReadSocialSecurityNumber(),
+            _view.ReadString("Position:"));
+
+        _service.AddStaff(dto);
     }
 }
