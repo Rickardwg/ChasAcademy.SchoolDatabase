@@ -39,6 +39,28 @@ internal class ConsoleView
         Console.ReadKey();
     }
 
+    public void ShowStaff(IReadOnlyList<Staff> staffMembers)
+    {
+        var table = new Table()
+            .Title("[bold white]Staff[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Name[/]");
+        table.AddColumn("[white]Position[/]");
+        table.AddColumn("[white]SSN[/]");
+
+        foreach (Staff staff in staffMembers)
+        {
+            table.AddRow(
+                $"[white]{Markup.Escape($"{staff.FirstName} {staff.LastName}")}[/]",
+                $"[white]{Markup.Escape(staff.Position)}[/]",
+                $"[white]{Markup.Escape(staff.SocialSecurityNumber)}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()
