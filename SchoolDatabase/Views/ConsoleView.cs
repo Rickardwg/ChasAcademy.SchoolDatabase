@@ -103,4 +103,9 @@ internal class ConsoleView
             _ => null
         };
     }
+
+    public string ReadString(string prompt)
+    {
+        return AnsiConsole.Prompt(new TextPrompt<string>($"[bold white]{prompt}[/]")).Trim();
+    }
 }
