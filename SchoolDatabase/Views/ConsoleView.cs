@@ -1,4 +1,5 @@
-﻿using SchoolDatabase.Models;
+﻿using SchoolDatabase.Dtos;
+using SchoolDatabase.Models;
 using Spectre.Console;
 using System.Globalization;
 
@@ -56,6 +57,28 @@ internal class ConsoleView
                 $"[white]{Markup.Escape($"{staff.FirstName} {staff.LastName}")}[/]",
                 $"[white]{Markup.Escape(staff.Position)}[/]",
                 $"[white]{Markup.Escape(staff.SocialSecurityNumber)}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
+    public void ShowStudentCountPerClass(IReadOnlyList<ClassStudentCountDto> dtos)
+    {
+        var table = new Table()
+            .Title("[bold white]Staff[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Class[/]");
+        table.AddColumn("[white]Students[/]");
+        table.AddColumn("[white]Mentor[/]");
+
+        foreach (ClassStudentCountDto dto in dtos)
+        {
+            table.AddRow(
+                $"[white]{Markup.Escape(dto.ClassName)}[/]",
+                $"[white]{dto.StudentCount}[/]",
+                $"[white]{Markup.Escape(dto.MentorName)}[/]");
         }
 
         AnsiConsole.Write(table);
