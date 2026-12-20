@@ -85,6 +85,30 @@ internal class ConsoleView
         Console.ReadKey();
     }
 
+    public void ShowCourseStatistics(IReadOnlyList<CourseStatisticsDto> dtos)
+    {
+        var table = new Table()
+            .Title("[bold white]Staff[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Course[/]");
+        table.AddColumn("[white]Average grade[/]");
+        table.AddColumn("[white]Highest grade[/]");
+        table.AddColumn("[white]Lowest grade[/]");
+
+        foreach (CourseStatisticsDto dto in dtos)
+        {
+            table.AddRow(
+                $"[white]{Markup.Escape(dto.CourseName)}[/]",
+                $"[white]{dto.AverageGrade:0.00}[/]",
+                $"[white]{Markup.Escape(dto.HighestGrade ?? "-")}[/]",
+                $"[white]{Markup.Escape(dto.LowestGrade ?? "-")}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()
