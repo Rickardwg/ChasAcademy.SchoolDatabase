@@ -1,0 +1,28 @@
+﻿using Microsoft.EntityFrameworkCore;
+using SchoolDatabase.Data;
+using SchoolDatabase.Models;
+
+namespace SchoolDatabase.Services;
+
+internal class SchoolService(SchoolDbContext context)
+{
+    private readonly SchoolDbContext _context = context;
+
+    public IReadOnlyList<Student> GetAllStudents(StudentSortKey sortKey, SortDirection direction)
+    {
+        IQueryable<Student> query = _context.Students.Include(s => s.Class);
+
+        query = sortKey switch
+        {
+            StudentSortKey.FirstName => direction == SortDirection.Ascending
+                ? query.OrderBy(s => s.FirstName)
+                : query.OrderByDescending(s => s.FirstName),
+            StudentSortKey.LastName => direction == SortDirection.Ascending
+                ? query.OrderBy(s => s.LastName)
+                : query.OrderByDescending(s => s.LastName),
+            _ => query
+        };
+
+        return [.. query];
+    }
+}

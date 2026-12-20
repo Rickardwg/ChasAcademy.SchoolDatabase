@@ -1,4 +1,5 @@
-﻿using Spectre.Console;
+﻿using SchoolDatabase.Models;
+using Spectre.Console;
 
 namespace SchoolDatabase.Views;
 
@@ -14,5 +15,45 @@ internal class ConsoleView
             .AddChoices(Enum.GetValues<MenuAction>())
             .AddCancelResult(MenuAction.Exit)
             .UseConverter(action => action.GetDisplayName()));
+    }
+
+    public void ShowAllStudents(IReadOnlyList<Student> students)
+    {
+        var table = new Table()
+            .Title("[bold white]Students[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Name[/]");
+        table.AddColumn("[white]Class[/]");
+        table.AddColumn("[white]SSN[/]");
+
+        foreach (Student student in students)
+        {
+            table.AddRow(
+                $"[white]{Markup.Escape($"{student.FirstName} {student.LastName}")}[/]",
+                $"[white]{Markup.Escape(student.Class.Name)}[/]",
+                $"[white]{Markup.Escape(student.SocialSecurityNumber)}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
+    public StudentSortKey ReadStudentSortKey()
+    {
+        return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()
+            .Title("[bold white]Sort by:[/]")
+            .HighlightStyle("bold black on white")
+            .AddChoices(Enum.GetValues<StudentSortKey>())
+            .UseConverter(sortKey => sortKey.GetDisplayName()));
+    }
+
+    public SortDirection ReadSortDirection()
+    {
+        return AnsiConsole.Prompt(new SelectionPrompt<SortDirection>()
+            .Title("[bold white]Sort by:[/]")
+            .HighlightStyle("bold black on white")
+            .AddChoices(Enum.GetValues<SortDirection>())
+            .UseConverter(direction => direction.GetDisplayName()));
     }
 }
