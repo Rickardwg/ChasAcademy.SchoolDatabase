@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SchoolDatabase.Data;
+using SchoolDatabase.Dtos;
 using SchoolDatabase.Models;
 
 namespace SchoolDatabase.Services;
@@ -46,5 +47,19 @@ internal class SchoolService(SchoolDbContext context)
         }
 
         return [.. query.OrderBy(s => s.LastName).ThenBy(s => s.FirstName)];
+    }
+
+    public void AddStudent(StudentDto dto)
+    {
+        var student = new Student
+        { 
+            FirstName = dto.FirstName,
+            LastName = dto.LastName,
+            SocialSecurityNumber = dto.SocialSecurityNumber,
+            ClassId = dto.ClassId,
+        };
+
+        _context.Students.Add(student);
+        _context.SaveChanges();
     }
 }
