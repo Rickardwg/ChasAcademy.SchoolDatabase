@@ -25,4 +25,9 @@ internal class SchoolService(SchoolDbContext context)
 
         return [.. query];
     }
+
+    public IReadOnlyList<SchoolClass> GetAllClasses()
+    {
+        return [.. _context.SchoolClasses.Include(c => c.Mentor).OrderBy(c => c.Name)];
+    }
 }
