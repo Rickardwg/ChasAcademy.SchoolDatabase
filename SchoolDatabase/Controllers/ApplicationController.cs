@@ -27,6 +27,7 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     break;
 
                 case MenuAction.ShowStudentCountPerClass:
+                    ShowStudentCountPerClass();
                     break;
 
                 case MenuAction.ShowStaff:
@@ -99,5 +100,11 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
             _view.ReadString("Position:"));
 
         _service.AddStaff(dto);
+    }
+
+    private void ShowStudentCountPerClass()
+    {
+        IReadOnlyList<ClassStudentCountDto> dtos = _service.GetStudentCountPerClass();
+        _view.ShowStudentCountPerClass(dtos);
     }
 }
