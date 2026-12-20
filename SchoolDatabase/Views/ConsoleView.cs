@@ -56,4 +56,13 @@ internal class ConsoleView
             .AddChoices(Enum.GetValues<SortDirection>())
             .UseConverter(direction => direction.GetDisplayName()));
     }
+
+    public SchoolClass ReadClass(IReadOnlyList<SchoolClass> classes)
+    {
+        return AnsiConsole.Prompt(new SelectionPrompt<SchoolClass>()
+            .Title("[bold white]Sort by:[/]")
+            .HighlightStyle("bold black on white")
+            .AddChoices(classes)
+            .UseConverter(schoolClass => schoolClass.Name));
+    }
 }
