@@ -17,6 +17,28 @@ internal class ConsoleView
             .UseConverter(action => action.GetDisplayName()));
     }
 
+    public void ShowAllStudents(IReadOnlyList<Student> students)
+    {
+        var table = new Table()
+            .Title("[bold white]Students[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Name[/]");
+        table.AddColumn("[white]Class[/]");
+        table.AddColumn("[white]SSN[/]");
+
+        foreach (Student student in students)
+        {
+            table.AddRow(
+                $"[white]{Markup.Escape($"{student.FirstName} {student.LastName}")}[/]",
+                $"[white]{Markup.Escape(student.Class.Name)}[/]",
+                $"[white]{Markup.Escape(student.SocialSecurityNumber)}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()
