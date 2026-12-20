@@ -65,4 +65,20 @@ internal class ConsoleView
             .AddChoices(classes)
             .UseConverter(schoolClass => schoolClass.Name));
     }
+
+    public string? ReadPositionFilter()
+    {
+        string choice = AnsiConsole.Prompt(new SelectionPrompt<string>()
+            .Title("[bold white]Staff:[/]")
+            .HighlightStyle("bold black on white")
+            .AddChoices("All staff", "Teachers", "Administrators", "Principal"));
+
+        return choice switch
+        { 
+            "Teachers" => "Teacher",
+            "Administrators" => "Administrator",
+            "Principal" => "Principal",
+            _ => null
+        };
+    }
 }
