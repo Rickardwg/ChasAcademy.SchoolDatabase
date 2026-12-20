@@ -22,6 +22,7 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     break;
 
                 case MenuAction.ShowStudentsInClass:
+                    ShowStudentsInClass();
                     break;
 
                 case MenuAction.ShowStudentCountPerClass:
@@ -51,6 +52,15 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
         SortDirection direction = _view.ReadSortDirection();
 
         IReadOnlyList<Student> students = _service.GetAllStudents(sortKey, direction);
+
+        _view.ShowAllStudents(students);
+    }
+
+    private void ShowStudentsInClass()
+    {
+        IReadOnlyList<SchoolClass> classes = _service.GetAllClasses();
+        SchoolClass schoolClass = _view.ReadClass(classes);
+        IReadOnlyList<Student> students = _service.GetStudentsByClass(schoolClass);
 
         _view.ShowAllStudents(students);
     }
