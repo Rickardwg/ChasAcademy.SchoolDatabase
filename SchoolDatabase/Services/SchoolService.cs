@@ -30,4 +30,9 @@ internal class SchoolService(SchoolDbContext context)
     {
         return [.. _context.SchoolClasses.Include(c => c.Mentor).OrderBy(c => c.Name)];
     }
+
+    public IReadOnlyList<Student> GetStudentsByClass(SchoolClass schoolClass)
+    {
+        return [.. _context.Students.Include(s => s.Class).Where(s => s.ClassId == schoolClass.ClassId)];
+    }
 }
