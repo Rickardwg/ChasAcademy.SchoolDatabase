@@ -60,7 +60,7 @@ internal class ConsoleView
     public SchoolClass ReadClass(IReadOnlyList<SchoolClass> classes)
     {
         return AnsiConsole.Prompt(new SelectionPrompt<SchoolClass>()
-            .Title("[bold white]Sort by:[/]")
+            .Title("[bold white]Class:[/]")
             .HighlightStyle("bold black on white")
             .AddChoices(classes)
             .UseConverter(schoolClass => schoolClass.Name));
