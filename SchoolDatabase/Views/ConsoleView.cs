@@ -1,5 +1,6 @@
 ﻿using SchoolDatabase.Models;
 using Spectre.Console;
+using System.Globalization;
 
 namespace SchoolDatabase.Views;
 
@@ -102,5 +103,21 @@ internal class ConsoleView
             "Principal" => "Principal",
             _ => null
         };
+    }
+
+    public string ReadString(string prompt)
+    {
+        return AnsiConsole.Prompt(new TextPrompt<string>($"[bold white]{prompt}[/]")).Trim();
+    }
+
+    public string ReadSocialSecurityNumber()
+    {
+        return AnsiConsole.Prompt(new TextPrompt<string>("[bold white]SSN (yyyyMMdd-XXXX):[/]")
+            .Validate(input => input.Length == 13
+                && input[8] == '-'
+                && input.Remove(8, 1).All(char.IsDigit)
+                && DateTime.TryParseExact(input.Substring(0, 8), "yyyyMMdd", null, DateTimeStyles.None, out _)
+                    ? ValidationResult.Success()
+                    : ValidationResult.Error("Use the format yyyyMMdd-XXXX.")));
     }
 }
