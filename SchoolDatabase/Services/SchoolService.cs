@@ -35,4 +35,16 @@ internal class SchoolService(SchoolDbContext context)
     {
         return [.. _context.Students.Include(s => s.Class).Where(s => s.ClassId == schoolClass.ClassId)];
     }
+
+    public IReadOnlyList<Staff> GetStaff(string? position)
+    {
+        IQueryable<Staff> query = _context.Staff;
+
+        if (!string.IsNullOrWhiteSpace(position))
+        {
+            query = query.Where(s => s.Position == position);
+        }
+
+        return [.. query.OrderBy(s => s.LastName).ThenBy(s => s.FirstName)];
+    }
 }

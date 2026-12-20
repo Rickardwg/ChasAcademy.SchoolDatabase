@@ -29,6 +29,7 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     break;
 
                 case MenuAction.ShowStaff:
+                    ShowStaff();
                     break;
 
                 case MenuAction.ShowCourseStatistics:
@@ -63,5 +64,12 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
         IReadOnlyList<Student> students = _service.GetStudentsByClass(schoolClass);
 
         _view.ShowAllStudents(students);
+    }
+
+    private void ShowStaff()
+    {
+        string? position = _view.ReadPositionFilter();
+        IReadOnlyList<Staff> staff = _service.GetStaff(position);
+        _view.ShowStaff(staff);
     }
 }
