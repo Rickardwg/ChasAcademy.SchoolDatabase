@@ -1,10 +1,13 @@
-﻿using SchoolDatabase.Views;
+﻿using SchoolDatabase.Models;
+using SchoolDatabase.Services;
+using SchoolDatabase.Views;
 
 namespace SchoolDatabase.Controllers;
 
-internal class ApplicationController(ConsoleView view)
+internal class ApplicationController(ConsoleView view, SchoolService service)
 {
     private readonly ConsoleView _view = view;
+    private readonly SchoolService _service = service;
 
     public void Run()
     {
@@ -15,6 +18,7 @@ internal class ApplicationController(ConsoleView view)
             switch (action)
             {
                 case MenuAction.ShowStudents:
+                    ShowAllStudents();
                     break;
 
                 case MenuAction.ShowStudentsInClass:
@@ -39,5 +43,15 @@ internal class ApplicationController(ConsoleView view)
                     return;
             }
         }
+    }
+
+    private void ShowAllStudents()
+    {
+        StudentSortKey sortKey = _view.ReadStudentSortKey();
+        SortDirection direction = _view.ReadSortDirection();
+
+        IReadOnlyList<Student> students = _service.GetAllStudents(sortKey, direction);
+
+        _view.ShowAllStudents(students);
     }
 }
