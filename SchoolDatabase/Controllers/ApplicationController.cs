@@ -35,6 +35,7 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     break;
 
                 case MenuAction.ShowCourseStatistics:
+                    ShowCourseStatistics();
                     break;
 
                 case MenuAction.AddStudent:
@@ -106,5 +107,11 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
     {
         IReadOnlyList<ClassStudentCountDto> dtos = _service.GetStudentCountPerClass();
         _view.ShowStudentCountPerClass(dtos);
+    }
+
+    private void ShowCourseStatistics()
+    {
+        IReadOnlyList<CourseStatisticsDto> dtos = _service.GetCourseStatistics();
+        _view.ShowCourseStatistics(dtos);
     }
 }

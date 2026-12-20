@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SchoolDatabase.Data;
 using SchoolDatabase.Dtos;
 using SchoolDatabase.Models;
+using System.Data;
 
 namespace SchoolDatabase.Services;
 
@@ -107,6 +108,86 @@ internal class SchoolService(SchoolDbContext context)
                 reader.GetString(0),
                 reader.GetInt32(1),
                 reader.GetString(2)));
+        }
+
+        return dtos;
+    }
+
+    public IReadOnlyList<CourseStatisticsDto> GetCourseStatistics()
+    {
+        var dtos = new List<CourseStatisticsDto>();
+
+        string sql =
+            """
+            SELECT CourseStats.CourseName,
+                CourseStats.AverageGrade,
+                CASE CourseStats.HighestGrade
+                    WHEN 20 THEN 'A'
+                    WHEN 17.5 THEN 'B'
+                    WHEN 15 THEN 'C'
+                    WHEN 12.5 THEN 'D'
+                    WHEN 10 THEN 'E'
+                    WHEN 0 THEN 'F'
+                    END
+                    AS HighestGrade,
+                CASE CourseStats.LowestGrade
+                    WHEN 20 THEN 'A'
+                    WHEN 17.5 THEN 'B'
+                    WHEN 15 THEN 'C'
+                    WHEN 12.5 THEN 'D'
+                    WHEN 10 THEN 'E'
+                    WHEN 0 THEN 'F'
+                    END
+                    AS LowestGrade
+            FROM (
+                SELECT Course.Name AS CourseName,
+                    AVG(CASE Grade.GradeLetter
+                        WHEN 'A' THEN 20
+                        WHEN 'B' THEN 17.5
+                        WHEN 'C' THEN 15
+                        WHEN 'D' THEN 12.5
+                        WHEN 'E' THEN 10
+                        WHEN 'F' THEN 0
+                        END)
+                        AS AverageGrade,
+                    MAX(CASE Grade.GradeLetter
+                        WHEN 'A' THEN 20
+                        WHEN 'B' THEN 17.5
+                        WHEN 'C' THEN 15
+                        WHEN 'D' THEN 12.5
+                        WHEN 'E' THEN 10
+                        WHEN 'F' THEN 0
+                        END)
+                        AS HighestGrade,
+                    MIN(CASE Grade.GradeLetter
+                        WHEN 'A' THEN 20
+                        WHEN 'B' THEN 17.5
+                        WHEN 'C' THEN 15
+                        WHEN 'D' THEN 12.5
+                        WHEN 'E' THEN 10
+                        WHEN 'F' THEN 0
+                        END)
+                        AS LowestGrade
+                FROM Course
+                LEFT JOIN Grade ON Grade.CourseId = Course.CourseId
+                GROUP BY Course.Name
+            ) AS CourseStats
+            ORDER BY CourseStats.CourseName
+            """;
+
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+
+        using var command = new SqlCommand(sql, connection);
+        using SqlDataReader reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            dtos.Add(new CourseStatisticsDto(
+                reader.GetString(0),
+                reader.IsDBNull(1) ? null : reader.GetDecimal(1),
+                reader.IsDBNull(2) ? null : reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3)));
         }
 
         return dtos;
