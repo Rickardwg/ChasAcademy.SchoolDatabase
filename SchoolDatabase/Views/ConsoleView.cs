@@ -214,6 +214,28 @@ internal class ConsoleView
         Console.ReadKey();
     }
 
+    public void ShowStudentsAwaitingGrades(IReadOnlyList<StudentAwaitingGradeDto> dtos)
+    {
+        var table = new Table()
+            .Title("[bold white]Students awaiting grades[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Student[/]");
+        table.AddColumn("[white]Class[/]");
+        table.AddColumn("[white]Course[/]");
+
+        foreach (StudentAwaitingGradeDto dto in dtos)
+        {
+            table.AddRow(
+                $"[white]{Markup.Escape($"{dto.FirstName} {dto.LastName}")}[/]",
+                $"[white]{Markup.Escape(dto.ClassName)}[/]",
+                $"[white]{Markup.Escape(dto.CourseName)}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()

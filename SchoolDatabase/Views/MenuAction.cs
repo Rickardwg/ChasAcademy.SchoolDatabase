@@ -31,6 +31,9 @@ internal enum MenuAction
     [Display(Name = "Show staff employment information")]
     ShowStaffEmployment,
 
+    [Display(Name = "Show students awaiting grades")]
+    ShowStudentsAwaitingGrades,
+
     [Display(Name = "Add new student")]
     AddStudent,
 
