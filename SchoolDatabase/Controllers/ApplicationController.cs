@@ -96,7 +96,7 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
     private void AddStaff()
     {
         IReadOnlyList<JobTitle> jobTitles = _service.GetAllJobTitles();
-        IReadOnlyList<Department> departments = _service.GetAllDepartmens();
+        IReadOnlyList<Department> departments = _service.GetAllDepartments();
 
         var dto = new StaffDto(
             _view.ReadString("First name:"),

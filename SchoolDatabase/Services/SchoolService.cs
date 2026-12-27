@@ -57,7 +57,7 @@ internal class SchoolService(SchoolDbContext context)
         return [.. _context.JobTitles.OrderBy(j => j.Name)];
     }
 
-    public IReadOnlyList<Department> GetAllDepartmens()
+    public IReadOnlyList<Department> GetAllDepartments()
     {
         return [.. _context.Departments.OrderBy(d => d.Name)];
     }
@@ -140,7 +140,7 @@ internal class SchoolService(SchoolDbContext context)
             LEFT JOIN dbo.CourseRegistration
                 ON CourseRegistration.CourseId = Course.CourseId
             LEFT JOIN dbo.Grade
-                ON Grade.CourseRegistrationId = CourseRegistration.Id
+                ON Grade.CourseRegistrationId = CourseRegistration.CourseRegistrationId
             LEFT JOIN dbo.GradeScale
                 On GradeScale.GradeLetter = Grade.GradeLetter
             GROUP BY Course.CourseId, Course.Name
