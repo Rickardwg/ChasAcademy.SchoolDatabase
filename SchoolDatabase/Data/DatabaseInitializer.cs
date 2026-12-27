@@ -183,7 +183,15 @@ internal class DatabaseInitializer
         string[] inserts =
         [
             """
-            INSERT INTO dbo.Staff(FirstName, LastName, SocialSecurityNumber, Position)
+            INSERT INTO dbo.Department(Name)
+            VALUES
+                (N'Administration'),
+                (N'Science'),
+                (N'Language'),
+                (N'Social Studies'),
+            """,
+            """
+            INSERT INTO dbo.Staff(FirstName, LastName, SocialSecurityNumber, EmploymentDate, MonthlySalary, JobTitleId, DepartmentId)
             VALUES
                 (N'Anna', N'Andersson', '19950318-0906', N'Principal'),
                 (N'Bert', N'Bengtsson', '19730922-3455', N'Administrator'),
