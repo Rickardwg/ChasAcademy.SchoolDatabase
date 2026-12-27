@@ -62,6 +62,15 @@ internal class SchoolService(SchoolDbContext context)
         return [.. _context.Departments.OrderBy(d => d.Name)];
     }
 
+    public IReadOnlyList<DepartmentTeacherCountDto> GetTeacherCountPerDepartment()
+    {
+        return [.. _context.Departments
+            .Select(d => new DepartmentTeacherCountDto(
+                d.Name,
+                d.Staff.Count(s => s.JobTitle.IsTeacher)))
+            .OrderBy(dto => dto.DepartmentName)];
+    }
+
     public void AddStudent(StudentDto dto)
     {
         var student = new Student
