@@ -173,6 +173,23 @@ internal class ConsoleView
         Console.ReadKey();
     }
 
+    public void ShowAllActiveCourses(IReadOnlyList<Course> courses)
+    {
+        var table = new Table()
+            .Title("[bold white]Active courses[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Course[/]");
+
+        foreach (Course course in courses)
+        {
+            table.AddRow($"[white]{Markup.Escape(course.Name)}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()

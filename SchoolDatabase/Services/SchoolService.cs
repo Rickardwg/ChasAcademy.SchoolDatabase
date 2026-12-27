@@ -83,6 +83,13 @@ internal class SchoolService(SchoolDbContext context)
             .ThenBy(s => s.FirstName)];
     }
 
+    public IReadOnlyList<Course> GetAllActiveCourses()
+    {
+        return [.. _context.Courses
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.Name)];
+    }
+
     public void AddStudent(StudentDto dto)
     {
         var student = new Student
