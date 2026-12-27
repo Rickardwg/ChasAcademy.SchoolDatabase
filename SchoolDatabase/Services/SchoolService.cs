@@ -40,13 +40,13 @@ internal class SchoolService(SchoolDbContext context)
         return [.. _context.Students.Include(s => s.Class).Where(s => s.ClassId == schoolClass.ClassId)];
     }
 
-    public IReadOnlyList<Staff> GetStaff(string? position)
+    public IReadOnlyList<Staff> GetStaff(string? jobTitle)
     {
-        IQueryable<Staff> query = _context.Staff;
+        IQueryable<Staff> query = _context.Staff.Include(s => s.JobTitle);
 
-        if (!string.IsNullOrWhiteSpace(position))
+        if (!string.IsNullOrWhiteSpace(jobTitle))
         {
-            query = query.Where(s => s.Position == position);
+            query = query.Where(s => s.JobTitle.Name == jobTitle);
         }
 
         return [.. query.OrderBy(s => s.LastName).ThenBy(s => s.FirstName)];
