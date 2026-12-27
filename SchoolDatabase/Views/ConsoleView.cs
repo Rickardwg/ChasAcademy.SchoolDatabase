@@ -190,6 +190,29 @@ internal class ConsoleView
         Console.ReadKey();
     }
 
+    public void ShowStaffEmployment(IReadOnlyList<StaffEmploymentDto> dtos)
+    {
+        var table = new Table()
+            .Title("[bold white]Staff employment[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Name[/]");
+        table.AddColumn("[white]Job title[/]");
+        table.AddColumn("[white]Department[/]");
+        table.AddColumn("[white]Years employed[/]");
+
+        foreach (StaffEmploymentDto dto in dtos)
+        {
+            table.AddRow($"[white]{Markup.Escape($"{dto.FirstName} {dto.LastName}")}[/]");
+            table.AddRow($"[white]{Markup.Escape(dto.JobTitle)}[/]");
+            table.AddRow($"[white]{Markup.Escape(dto.DepartmentName)}[/]");
+            table.AddRow($"[white]{dto.YearsEmployed}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()
