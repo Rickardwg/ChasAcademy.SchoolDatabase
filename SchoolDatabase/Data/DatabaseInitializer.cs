@@ -198,13 +198,13 @@ internal class DatabaseInitializer
                 (N'Teacher', 1);
             """,
             """
-            INSERT INTO dbo.Staff(FirstName, LastName, SocialSecurityNumber, EmploymentDate, MonthlySalary, JobTitleId, DepartmentId)
+            INSERT INTO dbo.Staff(FirstName, LastName, SocialSecurityNumber, EmploymentDate, MonthlySalary, DepartmentId, JobTitleId)
             VALUES
-                (N'Anna', N'Andersson', '19950318-0906', N'Principal'),
-                (N'Bert', N'Bengtsson', '19730922-3455', N'Administrator'),
-                (N'Casper', N'Carlsson', '19881130-9132', N'Teacher'),
-                (N'Daniella', N'Danielsson', '19770211-2222', N'Teacher'),
-                (N'Elvira', N'Ek', '20001212-1212', N'Teacher');
+                (N'Anna', N'Andersson', '19950318-0906', '2016-09-17', 80000.00, 1, 1),
+                (N'Bert', N'Bengtsson', '19730922-3455', '2015-11-13', 23000.00, 1, 2),
+                (N'Casper', N'Carlsson', '19881130-9132', '2020-03-04', 35000.00, 2, 3),
+                (N'Daniella', N'Danielsson', '19770211-2222', '2021-07-07', 37000.00, 3, 3),
+                (N'Elvira', N'Ek', '20001212-1212', '2026-02-01', 36000.00, 3, 3);
             """,
             """
             INSERT INTO dbo.SchoolClass(Name, MentorId)
@@ -232,7 +232,7 @@ internal class DatabaseInitializer
                 (N'Matematik 1c'),
                 (N'Svenska 1'),
                 (N'Engelska 1'),
-                (N'Samhällskunskap 1b');
+                (N'Samhällskunskap 1b', 0);
             """,
             """
             INSERT INTO dbo.Grade(GradeLetter, GradeDate, StudentId, CourseId, TeacherId)
