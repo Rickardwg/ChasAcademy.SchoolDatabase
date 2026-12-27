@@ -19,6 +19,9 @@ internal enum MenuAction
     [Display(Name = "Show course statistics")]
     ShowCourseStatistics,
 
+    [Display(Name = "Show teacher count per department")]
+    ShowTeacherCountPerDepartment,
+
     [Display(Name = "Add new student")]
     AddStudent,
 

@@ -109,6 +109,26 @@ internal class ConsoleView
         Console.ReadKey();
     }
 
+    public void ShowTeacherCountPerDepartment(IReadOnlyList<DepartmentTeacherCountDto> dtos)
+    {
+        var table = new Table()
+            .Title("[bold white]Teachers per department[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Department[/]");
+        table.AddColumn("[white]Teachers[/]");
+
+        foreach (DepartmentTeacherCountDto dto in dtos)
+        {
+            table.AddRow(
+                $"[white]{Markup.Escape(dto.DepartmentName)}[/]",
+                $"[white]{dto.TeacherCount}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()
