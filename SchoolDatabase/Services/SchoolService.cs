@@ -231,4 +231,47 @@ internal class SchoolService(SchoolDbContext context)
 
         return dtos;
     }
+
+    public IReadOnlyList<StudentAwaitingGradeDto> GetStudentsAwaitingGrades()
+    {
+        const string sql =
+            """
+            SELECT
+                Student.FirstName,
+                Student.LastName,
+                SchoolClass.Name AS ClassName,
+                Course.Name AS CourseName
+            FROM dbo.CourseRegistration
+            INNER JOIN dbo.Student
+                ON Student.StudentId = CourseRegistration.StudentId
+            INNER JOIN dbo.SchoolClass
+                ON SchoolClass.ClassId = Student.ClassId
+            INNER JOIN dbo.Course
+                ON Course.CourseId = CourseRegistration.CourseId
+            LEFT JOIN dbo.Grade
+                ON Grade.CourseRegistrationId = CourseRegistration.CourseRegistrationId
+            WHERE CourseRegistration.IsCompleted = 0
+                AND Grade.GradeId IS NULL
+            ORDER BY Student.LastName, Student.FirstName, Course.Name;
+            """;
+
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+
+        using var command = new SqlCommand(sql, connection);
+        using SqlDataReader reader = command.ExecuteReader();
+
+        List<StudentAwaitingGradeDto> dtos = [];
+
+        while (reader.Read())
+        {
+            dtos.Add(new StudentAwaitingGradeDto(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3)));
+        }
+
+        return dtos;
+    }
 }
