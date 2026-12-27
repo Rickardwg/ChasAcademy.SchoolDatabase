@@ -65,7 +65,7 @@ internal class DatabaseInitializer
                     LastName NVARCHAR(50) NOT NULL,
                     SocialSecurityNumber VARCHAR(13) NOT NULL UNIQUE,
                     EmploymentDate DATE NOT NULL,
-                    MonthlySalary DECIMAL NOT NULL,
+                    MonthlySalary DECIMAL(10,2) NOT NULL,
                     JobTitleId INT NOT NULL,
                         CONSTRAINT FK_Staff_JobTitle
                         FOREIGN KEY (JobTitleId)
@@ -73,7 +73,7 @@ internal class DatabaseInitializer
                     DepartmentId INT NOT NULL,
                         CONSTRAINT FK_Staff_Department
                         FOREIGN KEY (DepartmentId)
-                        REFERENCES dbo.Department(DepartmentId),
+                        REFERENCES dbo.Department(DepartmentId)
             	);
             END;
             """,
@@ -120,14 +120,14 @@ internal class DatabaseInitializer
             BEGIN
                 CREATE TABLE dbo.GradeScale(
                     GradeLetter CHAR(1) PRIMARY KEY,
-                    GradeValue DECIMAL NOT NULL UNIQUE
+                    GradeValue DECIMAL(3,1) NOT NULL UNIQUE
                 );
             END;
             """,
             """
             IF OBJECT_ID(N'dbo.CourseRegistration', N'U') IS NULL
             BEGIN
-                CREATE TABLE(
+                CREATE TABLE dbo.CourseRegistration(
                     CourseRegistrationId INT IDENTITY(1,1) PRIMARY KEY,
                     RegistrationDate DATE NOT NULL,
                     CompletionDate DATE NULL,
@@ -139,7 +139,7 @@ internal class DatabaseInitializer
                     CourseId INT NOT NULL,
                         CONSTRAINT FK_CourseRegistration_Course
                         FOREIGN KEY (CourseId)
-                        REFERENCES dbo.Course(CourseId)
+                        REFERENCES dbo.Course(CourseId),
                     UNIQUE (StudentId, CourseId)
                 );
             END;
@@ -153,7 +153,7 @@ internal class DatabaseInitializer
             		GradeLetter CHAR(1) NOT NULL,
                         CONSTRAINT FK_Grade_GradeScale
                         FOREIGN KEY (GradeLetter)
-                        REFERENCES dbo.GradeScale(GradeLetter)
+                        REFERENCES dbo.GradeScale(GradeLetter),
                     CourseRegistrationId INT NOT NULL,
                         CONSTRAINT FK_Grade_CourseRegistration
                         FOREIGN KEY (CourseRegistrationId)
@@ -162,7 +162,7 @@ internal class DatabaseInitializer
                         CONSTRAINT FK_Grade_Staff
                         FOREIGN KEY (TeacherId)
                         REFERENCES dbo.Staff(StaffId),
-                    UNIQUE (StudentId, CourseId)
+                    UNIQUE (CourseRegistrationId)
             	);
             END;
             """
