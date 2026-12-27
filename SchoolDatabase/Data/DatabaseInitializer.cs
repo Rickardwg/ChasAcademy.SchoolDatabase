@@ -128,8 +128,11 @@ internal class DatabaseInitializer
             BEGIN
             	CREATE TABLE dbo.Grade(
             		GradeId INT IDENTITY(1,1) PRIMARY KEY,
-            		GradeLetter VARCHAR(1) NOT NULL,
                     GradeDate DATE NOT NULL,
+            		GradeLetter CHAR(1) NOT NULL,
+                        CONSTRAINT FK_Grade_GradeScale
+                        FOREIGN KEY (GradeLetter)
+                        REFERENCES dbo.GradeScale(GradeLetter)
                     StudentId INT NOT NULL,
                         CONSTRAINT FK_Grade_Student
                         FOREIGN KEY (StudentId)
