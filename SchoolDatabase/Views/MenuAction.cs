@@ -24,8 +24,12 @@ internal enum MenuAction
 
     [Display(Name = "Show students with courses and grades")]
     ShowStudentsWithCourseInfo,
+
     [Display(Name = "Show all active courses")]
     ShowActiveCourses,
+
+    [Display(Name = "Show staff employment information")]
+    ShowStaffEmployment,
 
     [Display(Name = "Add new student")]
     AddStudent,
