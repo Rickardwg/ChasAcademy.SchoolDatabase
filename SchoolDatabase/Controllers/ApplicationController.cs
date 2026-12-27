@@ -73,8 +73,9 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
 
     private void ShowStaff()
     {
-        string? position = _view.ReadPositionFilter();
-        IReadOnlyList<Staff> staff = _service.GetStaff(position);
+        IReadOnlyList<JobTitle> jobTitles = _service.GetAllJobTitles();
+        string? jobTitle = _view.ReadJobTitleFilter(jobTitles);
+        IReadOnlyList<Staff> staff = _service.GetStaff(jobTitle);
         _view.ShowStaff(staff);
     }
 
