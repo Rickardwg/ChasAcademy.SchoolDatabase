@@ -38,6 +38,25 @@ internal class DatabaseInitializer
         string[] tables =
         [
             """
+            IF OBJECT_ID(N'dbo.Department', N'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.Department(
+                    DepartmentId INT IDENTITY(1,1) PRIMARY KEY,
+                    Name NVARCHAR(50) NOT NULL UNIQUE
+                );
+            END;
+            """,
+            """
+            IF OBJECT_ID(N'dbo.JobTitle', N'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.JobTitle(
+                    JobTitleId INT IDENTITY(1,1) PRIMARY KEY,
+                    Name NVARCHAR(50) NOT NULL UNIQUE,
+                    IsTeacher BIT NOT NULL DEFAULT(0)
+                );
+            END;
+            """,
+            """
             IF OBJECT_ID(N'dbo.Staff', N'U') IS NULL
             BEGIN
             	CREATE TABLE dbo.Staff(
@@ -45,7 +64,16 @@ internal class DatabaseInitializer
             		FirstName NVARCHAR(50) NOT NULL,
                     LastName NVARCHAR(50) NOT NULL,
                     SocialSecurityNumber VARCHAR(13) NOT NULL UNIQUE,
-                    Position NVARCHAR(50) NOT NULL
+                    EmploymentDate DATE NOT NULL,
+                    MonthlySalary DECIMAL(10,2) NOT NULL,
+                    JobTitleId INT NOT NULL,
+                        CONSTRAINT FK_Staff_JobTitle
+                        FOREIGN KEY (JobTitleId)
+                        REFERENCES dbo.JobTitle(JobTitleId),
+                    DepartmentId INT NOT NULL,
+                        CONSTRAINT FK_Staff_Department
+                        FOREIGN KEY (DepartmentId)
+                        REFERENCES dbo.Department(DepartmentId)
             	);
             END;
             """,
@@ -82,8 +110,38 @@ internal class DatabaseInitializer
             BEGIN
             	CREATE TABLE dbo.Course(
             		CourseId INT IDENTITY(1,1) PRIMARY KEY,
-            		Name NVARCHAR(100) NOT NULL UNIQUE
+            		Name NVARCHAR(100) NOT NULL UNIQUE,
+                    IsActive BIT NOT NULL DEFAULT(1)
             	);
+            END;
+            """,
+            """
+            IF OBJECT_ID(N'dbo.GradeScale', N'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.GradeScale(
+                    GradeLetter CHAR(1) PRIMARY KEY,
+                    GradeValue DECIMAL(3,1) NOT NULL UNIQUE
+                );
+            END;
+            """,
+            """
+            IF OBJECT_ID(N'dbo.CourseRegistration', N'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.CourseRegistration(
+                    CourseRegistrationId INT IDENTITY(1,1) PRIMARY KEY,
+                    RegistrationDate DATE NOT NULL,
+                    CompletionDate DATE NULL,
+                    IsCompleted BIT NOT NULL DEFAULT(0),
+                    StudentId INT NOT NULL,
+                        CONSTRAINT FK_CourseRegistration_Student
+                        FOREIGN KEY (StudentId)
+                        REFERENCES dbo.Student(StudentId),
+                    CourseId INT NOT NULL,
+                        CONSTRAINT FK_CourseRegistration_Course
+                        FOREIGN KEY (CourseId)
+                        REFERENCES dbo.Course(CourseId),
+                    UNIQUE (StudentId, CourseId)
+                );
             END;
             """,
             """
@@ -91,21 +149,20 @@ internal class DatabaseInitializer
             BEGIN
             	CREATE TABLE dbo.Grade(
             		GradeId INT IDENTITY(1,1) PRIMARY KEY,
-            		GradeLetter VARCHAR(1) NOT NULL,
                     GradeDate DATE NOT NULL,
-                    StudentId INT NOT NULL,
-                        CONSTRAINT FK_Grade_Student
-                        FOREIGN KEY (StudentId)
-                        REFERENCES dbo.Student(StudentId),
-                    CourseId INT NOT NULL,
-                        CONSTRAINT FK_Grade_Course
-                        FOREIGN KEY (CourseId)
-                        REFERENCES dbo.Course(CourseId),
+            		GradeLetter CHAR(1) NOT NULL,
+                        CONSTRAINT FK_Grade_GradeScale
+                        FOREIGN KEY (GradeLetter)
+                        REFERENCES dbo.GradeScale(GradeLetter),
+                    CourseRegistrationId INT NOT NULL,
+                        CONSTRAINT FK_Grade_CourseRegistration
+                        FOREIGN KEY (CourseRegistrationId)
+                        REFERENCES dbo.CourseRegistration(CourseRegistrationId),
                     TeacherId INT NOT NULL,
                         CONSTRAINT FK_Grade_Staff
                         FOREIGN KEY (TeacherId)
                         REFERENCES dbo.Staff(StaffId),
-                    UNIQUE (StudentId, CourseId)
+                    UNIQUE (CourseRegistrationId)
             	);
             END;
             """
