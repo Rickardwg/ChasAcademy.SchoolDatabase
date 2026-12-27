@@ -136,20 +136,20 @@ internal class ConsoleView
             .UseConverter(schoolClass => schoolClass.Name));
     }
 
-    public string? ReadPositionFilter()
+    public string? ReadJobTitleFilter(IReadOnlyList<JobTitle> jobTitles)
     {
+        string[] choices =
+        [
+            "All staff",
+            .. jobTitles.Select(j => j.Name)
+        ];
+
         string choice = AnsiConsole.Prompt(new SelectionPrompt<string>()
             .Title("[bold white]Staff:[/]")
             .HighlightStyle("bold black on white")
-            .AddChoices("All staff", "Teachers", "Administrators", "Principal"));
+            .AddChoices(choices));
 
-        return choice switch
-        { 
-            "Teachers" => "Teacher",
-            "Administrators" => "Administrator",
-            "Principal" => "Principal",
-            _ => null
-        };
+        return choice == "All staff" ? null : choice;
     }
 
     public string ReadString(string prompt)
