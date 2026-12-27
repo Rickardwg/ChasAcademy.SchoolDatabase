@@ -73,7 +73,10 @@ internal class SchoolService(SchoolDbContext context)
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             SocialSecurityNumber = dto.SocialSecurityNumber,
-            Position = dto.Position
+            EmploymentDate = dto.EmploymentDate,
+            MonthlySalary = dto.MonthlySalary,
+            JobTitleId = dto.JobTitleId,
+            DepartmentId = dto.DepartmentId
         };
 
         _context.Staff.Add(staff);
