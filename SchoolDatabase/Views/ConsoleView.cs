@@ -185,4 +185,14 @@ internal class ConsoleView
             .AddChoices(departments)
             .UseConverter(d => d.Name));
     }
+
+    public DateOnly ReadDate(string prompt)
+    {
+        string dateInput = AnsiConsole.Prompt(new TextPrompt<string>($"[bold white]{prompt} (yyyy-MM-dd):[/]")
+            .Validate(input => DateOnly.TryParseExact(input, "yyyy-MM-dd", null, DateTimeStyles.None, out _)
+                ? ValidationResult.Success()
+                : ValidationResult.Error("Use the format yyyy-MM-dd.")));
+
+        return DateOnly.ParseExact(dateInput, "yyyy-MM-dd", null);
+    }
 }
