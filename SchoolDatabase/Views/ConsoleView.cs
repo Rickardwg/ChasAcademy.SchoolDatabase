@@ -48,14 +48,14 @@ internal class ConsoleView
             .BorderColor(Color.White)
             .RoundedBorder();
         table.AddColumn("[white]Name[/]");
-        table.AddColumn("[white]Position[/]");
+        table.AddColumn("[white]Job title[/]");
         table.AddColumn("[white]SSN[/]");
 
         foreach (Staff staff in staffMembers)
         {
             table.AddRow(
                 $"[white]{Markup.Escape($"{staff.FirstName} {staff.LastName}")}[/]",
-                $"[white]{Markup.Escape(staff.Position)}[/]",
+                $"[white]{Markup.Escape(staff.JobTitle.Name)}[/]",
                 $"[white]{Markup.Escape(staff.SocialSecurityNumber)}[/]");
         }
 
@@ -136,20 +136,20 @@ internal class ConsoleView
             .UseConverter(schoolClass => schoolClass.Name));
     }
 
-    public string? ReadPositionFilter()
+    public string? ReadJobTitleFilter(IReadOnlyList<JobTitle> jobTitles)
     {
+        string[] choices =
+        [
+            "All staff",
+            .. jobTitles.Select(j => j.Name)
+        ];
+
         string choice = AnsiConsole.Prompt(new SelectionPrompt<string>()
             .Title("[bold white]Staff:[/]")
             .HighlightStyle("bold black on white")
-            .AddChoices("All staff", "Teachers", "Administrators", "Principal"));
+            .AddChoices(choices));
 
-        return choice switch
-        { 
-            "Teachers" => "Teacher",
-            "Administrators" => "Administrator",
-            "Principal" => "Principal",
-            _ => null
-        };
+        return choice == "All staff" ? null : choice;
     }
 
     public string ReadString(string prompt)
@@ -166,5 +166,41 @@ internal class ConsoleView
                 && DateTime.TryParseExact(input.Substring(0, 8), "yyyyMMdd", null, DateTimeStyles.None, out _)
                     ? ValidationResult.Success()
                     : ValidationResult.Error("Use the format yyyyMMdd-XXXX.")));
+    }
+
+    public JobTitle ReadJobTitle(IReadOnlyList<JobTitle> jobTitles)
+    {
+        return AnsiConsole.Prompt(new SelectionPrompt<JobTitle>()
+            .Title("[bold white]Job title:[/]")
+            .HighlightStyle("bold black on white")
+            .AddChoices(jobTitles)
+            .UseConverter(j => j.Name));
+    }
+
+    public Department ReadDepartment(IReadOnlyList<Department> departments)
+    {
+        return AnsiConsole.Prompt(new SelectionPrompt<Department>()
+            .Title("[bold white]Department:[/]")
+            .HighlightStyle("bold black on white")
+            .AddChoices(departments)
+            .UseConverter(d => d.Name));
+    }
+
+    public DateOnly ReadDate(string prompt)
+    {
+        string dateInput = AnsiConsole.Prompt(new TextPrompt<string>($"[bold white]{prompt} (yyyy-MM-dd):[/]")
+            .Validate(input => DateOnly.TryParseExact(input, "yyyy-MM-dd", null, DateTimeStyles.None, out _)
+                ? ValidationResult.Success()
+                : ValidationResult.Error("Use the format yyyy-MM-dd.")));
+
+        return DateOnly.ParseExact(dateInput, "yyyy-MM-dd", null);
+    }
+
+    public decimal ReadPositiveDecimal(string prompt)
+    {
+        return AnsiConsole.Prompt(new TextPrompt<decimal>($"[bold white]{prompt}[/]")
+            .Validate(n => n >= 0
+            ? ValidationResult.Success()
+            : ValidationResult.Error("Cannot be negative.")));
     }
 }
