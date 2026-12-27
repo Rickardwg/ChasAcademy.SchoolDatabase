@@ -125,6 +125,26 @@ internal class DatabaseInitializer
             END;
             """,
             """
+            IF OBJECT_ID(N'dbo.CourseRegistration', N'U') IS NULL
+            BEGIN
+                CREATE TABLE(
+                    CourseRegistrationId INT IDENTITY(1,1) PRIMARY KEY,
+                    RegistrationDate DATE NOT NULL,
+                    CompletionDate DATE NULL,
+                    IsCompleted BIT NOT NULL DEFAULT(0),
+                    StudentId INT NOT NULL,
+                        CONSTRAINT FK_CourseRegistration_Student
+                        FOREIGN KEY (StudentId)
+                        REFERENCES dbo.Student(StudentId),
+                    CourseId INT NOT NULL,
+                        CONSTRAINT FK_CourseRegistration_Course
+                        FOREIGN KEY (CourseId)
+                        REFERENCES dbo.Course(CourseId)
+                    UNIQUE (StudentId, CourseId)
+                );
+            END;
+            """,
+            """
             IF OBJECT_ID(N'dbo.Grade', N'U') IS NULL
             BEGIN
             	CREATE TABLE dbo.Grade(
