@@ -71,6 +71,18 @@ internal class SchoolService(SchoolDbContext context)
                 d.Staff.Count(s => s.JobTitle.IsTeacher)))];
     }
 
+    public IReadOnlyList<Student> GetStudentsWithCourseInfo()
+    {
+        return [.. _context.Students
+            .Include(s => s.Class)
+            .Include(s => s.CourseRegistrations)
+                .ThenInclude(cr => cr.Course)
+            .Include(s => s.CourseRegistrations)
+                .ThenInclude(cr => cr.Grade)
+            .OrderBy(s => s.LastName)
+            .ThenBy(s => s.FirstName)];
+    }
+
     public void AddStudent(StudentDto dto)
     {
         var student = new Student
