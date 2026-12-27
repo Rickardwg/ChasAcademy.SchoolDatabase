@@ -42,11 +42,19 @@ internal class DatabaseInitializer
             BEGIN
                 CREATE TABLE dbo.Department(
                     DepartmentId INT IDENTITY(1,1) PRIMARY KEY,
-                    Name NVARCHAR(100) NOT NULL UNIQUE
+                    Name NVARCHAR(50) NOT NULL UNIQUE
                 );
+            END;
             """,
             """
-            
+            IF OBJECT_ID(N'dbo.JobTitle', N'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.JobTitle(
+                    JobTitleId INT IDENTITY(1,1) PRIMARY KEY,
+                    Name NVARCHAR(50) NOT NULL UNIQUE,
+                    IsTeacher BIT NOT NULL DEFAULT(0)
+                );
+            END;
             """,
             """
             IF OBJECT_ID(N'dbo.Staff', N'U') IS NULL
