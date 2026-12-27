@@ -202,6 +202,7 @@ internal class SchoolService(SchoolDbContext context)
             Staff.LastName,
             JobTitle.Name AS JobTitle,
             Department.Name AS DepartmentName,
+            DATEDIFF(YEAR, Staff.EmploymentDate, GETDATE()) AS YearsEmployed
         FROM dbo.Staff
         INNER JOIN dbo.JobTitle
             ON JobTitle.JobTitleId = Staff.JobTitleId
