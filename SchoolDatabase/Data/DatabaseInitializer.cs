@@ -38,6 +38,17 @@ internal class DatabaseInitializer
         string[] tables =
         [
             """
+            IF OBJECT_ID(N'dbo.Department', N'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.Department(
+                    DepartmentId INT IDENTITY(1,1) PRIMARY KEY,
+                    Name NVARCHAR(100) NOT NULL UNIQUE
+                );
+            """,
+            """
+            
+            """,
+            """
             IF OBJECT_ID(N'dbo.Staff', N'U') IS NULL
             BEGIN
             	CREATE TABLE dbo.Staff(
