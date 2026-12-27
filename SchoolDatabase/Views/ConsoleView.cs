@@ -167,4 +167,13 @@ internal class ConsoleView
                     ? ValidationResult.Success()
                     : ValidationResult.Error("Use the format yyyyMMdd-XXXX.")));
     }
+
+    public JobTitle ReadJobTitle(IReadOnlyList<JobTitle> jobTitles)
+    {
+        return AnsiConsole.Prompt(new SelectionPrompt<JobTitle>()
+            .Title("[bold white]Job title:[/]")
+            .HighlightStyle("bold black on white")
+            .AddChoices(jobTitles)
+            .UseConverter(j => j.Name));
+    }
 }
