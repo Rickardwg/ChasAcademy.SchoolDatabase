@@ -176,4 +176,13 @@ internal class ConsoleView
             .AddChoices(jobTitles)
             .UseConverter(j => j.Name));
     }
+
+    public Department GetDepartment(IReadOnlyList<Department> departments)
+    {
+        return AnsiConsole.Prompt(new SelectionPrompt<Department>()
+            .Title("[bold white]Department:[/]")
+            .HighlightStyle("bold black on white")
+            .AddChoices(departments)
+            .UseConverter(d => d.Name));
+    }
 }
