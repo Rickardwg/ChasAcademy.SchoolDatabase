@@ -129,6 +129,50 @@ internal class ConsoleView
         Console.ReadKey();
     }
 
+    public void ShowStudentsWithCourseInfo(IReadOnlyList<Student> students)
+    {
+        var table = new Table()
+            .Title("[bold white]Student information[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Name[/]");
+        table.AddColumn("[white]Class[/]");
+        table.AddColumn("[white]Course[/]");
+        table.AddColumn("[white]Grade[/]");
+
+        foreach (Student student in students)
+        {
+            string name = Markup.Escape($"{student.FirstName} {student.LastName}");
+            string className = Markup.Escape(student.Class.Name);
+
+            if (student.CourseRegistrations.Count == 0)
+            {
+                table.AddRow(
+                $"[white]{name}[/]",
+                $"[white]{className}[/]",
+                "[white]-[/]",
+                "[white]-[/]");
+
+                continue;
+            }
+
+            foreach (CourseRegistration registration in student.CourseRegistrations
+                .OrderBy(r => r.Course.Name))
+            {
+                table.AddRow(
+                $"[white]{name}[/]",
+                $"[white]{className}[/]",
+                $"[white]{Markup.Escape(registration.Course.Name)}[/]",
+                $"[white]{Markup.Escape(registration.Grade?.GradeLetter ?? "-")}[/]");
+            }
+
+            
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()
