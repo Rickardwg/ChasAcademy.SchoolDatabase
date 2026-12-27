@@ -48,14 +48,14 @@ internal class ConsoleView
             .BorderColor(Color.White)
             .RoundedBorder();
         table.AddColumn("[white]Name[/]");
-        table.AddColumn("[white]Position[/]");
+        table.AddColumn("[white]Job title[/]");
         table.AddColumn("[white]SSN[/]");
 
         foreach (Staff staff in staffMembers)
         {
             table.AddRow(
                 $"[white]{Markup.Escape($"{staff.FirstName} {staff.LastName}")}[/]",
-                $"[white]{Markup.Escape(staff.Position)}[/]",
+                $"[white]{Markup.Escape(staff.JobTitle.Name)}[/]",
                 $"[white]{Markup.Escape(staff.SocialSecurityNumber)}[/]");
         }
 
