@@ -177,7 +177,7 @@ internal class ConsoleView
             .UseConverter(j => j.Name));
     }
 
-    public Department GetDepartment(IReadOnlyList<Department> departments)
+    public Department ReadDepartment(IReadOnlyList<Department> departments)
     {
         return AnsiConsole.Prompt(new SelectionPrompt<Department>()
             .Title("[bold white]Department:[/]")
