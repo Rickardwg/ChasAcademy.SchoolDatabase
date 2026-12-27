@@ -235,6 +235,16 @@ internal class DatabaseInitializer
                 (N'Samhällskunskap 1b', 0);
             """,
             """
+            INSERT INTO dbo.GradeScale(GradeLetter, GradeValue)
+            VALUES
+                ('A', 20.0),
+                ('B', 17.5),
+                ('C', 15.0),
+                ('D', 12.5),
+                ('E', 10.0),
+                ('F', 0.0);
+            """,
+            """
             INSERT INTO dbo.Grade(GradeLetter, GradeDate, StudentId, CourseId, TeacherId)
             VALUES
             ('A', '2026-11-19', 1, 1, 1),
