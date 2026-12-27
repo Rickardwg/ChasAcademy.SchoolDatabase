@@ -52,6 +52,11 @@ internal class SchoolService(SchoolDbContext context)
         return [.. query.OrderBy(s => s.LastName).ThenBy(s => s.FirstName)];
     }
 
+    public IReadOnlyList<JobTitle> GetAllJobTitles()
+    {
+        return [.. _context.JobTitles.OrderBy(j => j.Name)];
+    }
+
     public void AddStudent(StudentDto dto)
     {
         var student = new Student
