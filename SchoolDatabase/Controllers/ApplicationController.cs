@@ -46,6 +46,10 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     ShowStudentsWithCourseInfo();
                     break;
 
+                case MenuAction.ShowActiveCourses:
+                    ShowActiveCourses();
+                    break;
+
                 case MenuAction.AddStudent:
                     AddStudent();
                     break;
@@ -97,6 +101,12 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
     {
         IReadOnlyList<Student> students = _service.GetStudentsWithCourseInfo();
         _view.ShowStudentsWithCourseInfo(students);
+    }
+
+    private void ShowActiveCourses()
+    {
+        IReadOnlyList<Course> courses = _service.GetAllActiveCourses();
+        _view.ShowAllActiveCourses(courses);
     }
 
     private void AddStudent()
