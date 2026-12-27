@@ -20,15 +20,17 @@ internal class DatabaseInitializer
         using var connection = new SqlConnection(master);
         connection.Open();
 
-        string checkSql = "SELECT DB_ID(N'SchoolDb')";
+        const string checkSql = "SELECT DB_ID(N'SchoolDb')";
         using var checkCommand = new SqlCommand(checkSql, connection);
 
-        if (checkCommand.ExecuteScalar() == DBNull.Value)
+        if (checkCommand.ExecuteScalar() != DBNull.Value)
         {
-            string createSql = "CREATE DATABASE [SchoolDb]";
-            using var createCommand = new SqlCommand(createSql, connection);
-            createCommand.ExecuteNonQuery();
+            return;
         }
+
+        const string createSql = "CREATE DATABASE [SchoolDb]";
+        using var createCommand = new SqlCommand(createSql, connection);
+        createCommand.ExecuteNonQuery();
     }
 
     private void CreateTables()
