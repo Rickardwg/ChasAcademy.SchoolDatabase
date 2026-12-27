@@ -195,4 +195,12 @@ internal class ConsoleView
 
         return DateOnly.ParseExact(dateInput, "yyyy-MM-dd", null);
     }
+
+    public decimal ReadPositiveDecimal(string prompt)
+    {
+        return AnsiConsole.Prompt(new TextPrompt<decimal>($"[bold white]{prompt}[/]")
+            .Validate(n => n >= 0
+            ? ValidationResult.Success()
+            : ValidationResult.Error("Cannot be negative.")));
+    }
 }
