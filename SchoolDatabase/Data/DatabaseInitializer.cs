@@ -115,6 +115,15 @@ internal class DatabaseInitializer
             END;
             """,
             """
+            IF OBJECT_ID(N'dbo.GradeScale', N'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.GradeScale(
+                    GradeLetter CHAR(1) PRIMARY KEY,
+                    GradeValue DECIMAL NOT NULL UNIQUE
+                );
+            END;
+            """,
+            """
             IF OBJECT_ID(N'dbo.Grade', N'U') IS NULL
             BEGIN
             	CREATE TABLE dbo.Grade(
