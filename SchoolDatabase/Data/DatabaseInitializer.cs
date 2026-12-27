@@ -64,7 +64,16 @@ internal class DatabaseInitializer
             		FirstName NVARCHAR(50) NOT NULL,
                     LastName NVARCHAR(50) NOT NULL,
                     SocialSecurityNumber VARCHAR(13) NOT NULL UNIQUE,
-                    Position NVARCHAR(50) NOT NULL
+                    EmploymentDate DATE NOT NULL,
+                    MonthlySalary DECIMAL NOT NULL,
+                    JobTitleId INT NOT NULL,
+                        CONSTRAINT FK_Staff_JobTitle
+                        FOREIGN KEY (JobTitleId)
+                        REFERENCES dbo.JobTitle(JobTitleId),
+                    DepartmentId INT NOT NULL,
+                        CONSTRAINT FK_Staff_Department
+                        FOREIGN KEY (DepartmentId)
+                        REFERENCES dbo.Department(DepartmentId),
             	);
             END;
             """,
