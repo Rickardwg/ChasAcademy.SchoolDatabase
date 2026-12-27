@@ -40,16 +40,26 @@ internal class SchoolService(SchoolDbContext context)
         return [.. _context.Students.Include(s => s.Class).Where(s => s.ClassId == schoolClass.ClassId)];
     }
 
-    public IReadOnlyList<Staff> GetStaff(string? position)
+    public IReadOnlyList<Staff> GetStaff(string? jobTitle)
     {
-        IQueryable<Staff> query = _context.Staff;
+        IQueryable<Staff> query = _context.Staff.Include(s => s.JobTitle);
 
-        if (!string.IsNullOrWhiteSpace(position))
+        if (!string.IsNullOrWhiteSpace(jobTitle))
         {
-            query = query.Where(s => s.Position == position);
+            query = query.Where(s => s.JobTitle.Name == jobTitle);
         }
 
         return [.. query.OrderBy(s => s.LastName).ThenBy(s => s.FirstName)];
+    }
+
+    public IReadOnlyList<JobTitle> GetAllJobTitles()
+    {
+        return [.. _context.JobTitles.OrderBy(j => j.Name)];
+    }
+
+    public IReadOnlyList<Department> GetAllDepartments()
+    {
+        return [.. _context.Departments.OrderBy(d => d.Name)];
     }
 
     public void AddStudent(StudentDto dto)
@@ -73,7 +83,10 @@ internal class SchoolService(SchoolDbContext context)
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             SocialSecurityNumber = dto.SocialSecurityNumber,
-            Position = dto.Position
+            EmploymentDate = dto.EmploymentDate,
+            MonthlySalary = dto.MonthlySalary,
+            JobTitleId = dto.JobTitleId,
+            DepartmentId = dto.DepartmentId
         };
 
         _context.Staff.Add(staff);
@@ -119,60 +132,19 @@ internal class SchoolService(SchoolDbContext context)
 
         string sql =
             """
-            SELECT CourseStats.CourseName,
-                CourseStats.AverageGrade,
-                CASE CourseStats.HighestGrade
-                    WHEN 20 THEN 'A'
-                    WHEN 17.5 THEN 'B'
-                    WHEN 15 THEN 'C'
-                    WHEN 12.5 THEN 'D'
-                    WHEN 10 THEN 'E'
-                    WHEN 0 THEN 'F'
-                    END
-                    AS HighestGrade,
-                CASE CourseStats.LowestGrade
-                    WHEN 20 THEN 'A'
-                    WHEN 17.5 THEN 'B'
-                    WHEN 15 THEN 'C'
-                    WHEN 12.5 THEN 'D'
-                    WHEN 10 THEN 'E'
-                    WHEN 0 THEN 'F'
-                    END
-                    AS LowestGrade
-            FROM (
-                SELECT Course.Name AS CourseName,
-                    AVG(CASE Grade.GradeLetter
-                        WHEN 'A' THEN 20
-                        WHEN 'B' THEN 17.5
-                        WHEN 'C' THEN 15
-                        WHEN 'D' THEN 12.5
-                        WHEN 'E' THEN 10
-                        WHEN 'F' THEN 0
-                        END)
-                        AS AverageGrade,
-                    MAX(CASE Grade.GradeLetter
-                        WHEN 'A' THEN 20
-                        WHEN 'B' THEN 17.5
-                        WHEN 'C' THEN 15
-                        WHEN 'D' THEN 12.5
-                        WHEN 'E' THEN 10
-                        WHEN 'F' THEN 0
-                        END)
-                        AS HighestGrade,
-                    MIN(CASE Grade.GradeLetter
-                        WHEN 'A' THEN 20
-                        WHEN 'B' THEN 17.5
-                        WHEN 'C' THEN 15
-                        WHEN 'D' THEN 12.5
-                        WHEN 'E' THEN 10
-                        WHEN 'F' THEN 0
-                        END)
-                        AS LowestGrade
-                FROM Course
-                LEFT JOIN Grade ON Grade.CourseId = Course.CourseId
-                GROUP BY Course.Name
-            ) AS CourseStats
-            ORDER BY CourseStats.CourseName
+            SELECT Course.Name AS CourseName,
+                AVG(GradeScale.GradeValue) AS AverageGrade,
+                MIN(Grade.GradeLetter) AS HighestGrade,
+                MAX(Grade.GradeLetter) AS LowestGrade
+            FROM dbo.Course
+            LEFT JOIN dbo.CourseRegistration
+                ON CourseRegistration.CourseId = Course.CourseId
+            LEFT JOIN dbo.Grade
+                ON Grade.CourseRegistrationId = CourseRegistration.CourseRegistrationId
+            LEFT JOIN dbo.GradeScale
+                On GradeScale.GradeLetter = Grade.GradeLetter
+            GROUP BY Course.CourseId, Course.Name
+            ORDER BY CourseName;
             """;
 
         using var connection = new SqlConnection(_connectionString);

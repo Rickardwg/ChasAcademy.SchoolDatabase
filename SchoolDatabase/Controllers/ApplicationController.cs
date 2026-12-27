@@ -73,8 +73,9 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
 
     private void ShowStaff()
     {
-        string? position = _view.ReadPositionFilter();
-        IReadOnlyList<Staff> staff = _service.GetStaff(position);
+        IReadOnlyList<JobTitle> jobTitles = _service.GetAllJobTitles();
+        string? jobTitle = _view.ReadJobTitleFilter(jobTitles);
+        IReadOnlyList<Staff> staff = _service.GetStaff(jobTitle);
         _view.ShowStaff(staff);
     }
 
@@ -94,11 +95,17 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
 
     private void AddStaff()
     {
+        IReadOnlyList<JobTitle> jobTitles = _service.GetAllJobTitles();
+        IReadOnlyList<Department> departments = _service.GetAllDepartments();
+
         var dto = new StaffDto(
             _view.ReadString("First name:"),
             _view.ReadString("Last name:"),
             _view.ReadSocialSecurityNumber(),
-            _view.ReadString("Position:"));
+            _view.ReadDate("Employment date:"),
+            _view.ReadPositiveDecimal("Monthly salary:"),
+            _view.ReadJobTitle(jobTitles).JobTitleId,
+            _view.ReadDepartment(departments).DepartmentId);
 
         _service.AddStaff(dto);
     }
