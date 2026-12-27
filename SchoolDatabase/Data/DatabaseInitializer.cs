@@ -110,7 +110,8 @@ internal class DatabaseInitializer
             BEGIN
             	CREATE TABLE dbo.Course(
             		CourseId INT IDENTITY(1,1) PRIMARY KEY,
-            		Name NVARCHAR(100) NOT NULL UNIQUE
+            		Name NVARCHAR(100) NOT NULL UNIQUE,
+                    IsActive BIT NOT NULL DEFAULT(1)
             	);
             END;
             """,
