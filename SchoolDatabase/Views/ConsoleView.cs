@@ -203,10 +203,11 @@ internal class ConsoleView
 
         foreach (StaffEmploymentDto dto in dtos)
         {
-            table.AddRow($"[white]{Markup.Escape($"{dto.FirstName} {dto.LastName}")}[/]");
-            table.AddRow($"[white]{Markup.Escape(dto.JobTitle)}[/]");
-            table.AddRow($"[white]{Markup.Escape(dto.DepartmentName)}[/]");
-            table.AddRow($"[white]{dto.YearsEmployed}[/]");
+            table.AddRow(
+                $"[white]{Markup.Escape($"{dto.FirstName} {dto.LastName}")}[/]",
+                $"[white]{Markup.Escape(dto.JobTitle)}[/]",
+                $"[white]{Markup.Escape(dto.DepartmentName)}[/]",
+                $"[white]{dto.YearsEmployed}[/]");
         }
 
         AnsiConsole.Write(table);
