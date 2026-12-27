@@ -192,4 +192,43 @@ internal class SchoolService(SchoolDbContext context)
 
         return dtos;
     }
+
+    public IReadOnlyList<StaffEmploymentDto> GetStaffEmploymentInfo()
+    {
+        const string sql =
+        """
+        SELECT
+            Staff.FirstName,
+            Staff.LastName,
+            JobTitle.Name AS JobTitle,
+            Department.Name AS DepartmentName,
+            DATEDIFF(YEAR, Staff.EmploymentDate, GETDATE()) AS YearsEmployed
+        FROM dbo.Staff
+        INNER JOIN dbo.JobTitle
+            ON JobTitle.JobTitleId = Staff.JobTitleId
+        INNER JOIN dbo.Department
+            ON Department.DepartmentId = Staff.DepartmentId
+        ORDER BY Staff.LastName, Staff.FirstName;
+        """;
+
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+
+        using var command = new SqlCommand(sql, connection);
+        using var reader = command.ExecuteReader();
+
+        List<StaffEmploymentDto> dtos = [];
+
+        while (reader.Read())
+        {
+            dtos.Add(new StaffEmploymentDto(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.GetInt32(4)));
+        }
+
+        return dtos;
+    }
 }
