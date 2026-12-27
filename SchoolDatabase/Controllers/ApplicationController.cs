@@ -38,6 +38,10 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     ShowCourseStatistics();
                     break;
 
+                case MenuAction.ShowTeacherCountPerDepartment:
+                    ShowTeacherCountPerDepartment();
+                    break;
+
                 case MenuAction.AddStudent:
                     AddStudent();
                     break;
@@ -77,6 +81,12 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
         string? jobTitle = _view.ReadJobTitleFilter(jobTitles);
         IReadOnlyList<Staff> staff = _service.GetStaff(jobTitle);
         _view.ShowStaff(staff);
+    }
+
+    private void ShowTeacherCountPerDepartment()
+    {
+        IReadOnlyList<DepartmentTeacherCountDto> dtos = _service.GetTeacherCountPerDepartment();
+        _view.ShowTeacherCountPerDepartment(dtos);
     }
 
     private void AddStudent()
