@@ -188,7 +188,14 @@ internal class DatabaseInitializer
                 (N'Administration'),
                 (N'Science'),
                 (N'Language'),
-                (N'Social Studies'),
+                (N'Social Studies');
+            """,
+            """
+            INSERT INTO dbo.JobTitle(Name, IsTeacher)
+            VALUES
+                (N'Principal'),
+                (N'Administrator'),
+                (N'Teacher', 1);
             """,
             """
             INSERT INTO dbo.Staff(FirstName, LastName, SocialSecurityNumber, EmploymentDate, MonthlySalary, JobTitleId, DepartmentId)
