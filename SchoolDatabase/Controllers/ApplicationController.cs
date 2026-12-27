@@ -54,6 +54,10 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     ShowStaffEmploymentInfo();
                     break;
 
+                case MenuAction.ShowStudentsAwaitingGrades:
+                    ShowStudentsAwaitingGrades();
+                    break;
+
                 case MenuAction.AddStudent:
                     AddStudent();
                     break;
@@ -117,6 +121,12 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
     {
         IReadOnlyList<StaffEmploymentDto> dtos = _service.GetStaffEmploymentInfo();
         _view.ShowStaffEmployment(dtos);
+    }
+
+    private void ShowStudentsAwaitingGrades()
+    {
+        IReadOnlyList<StudentAwaitingGradeDto> dtos = _service.GetStudentsAwaitingGrades();
+        _view.ShowStudentsAwaitingGrades(dtos);
     }
 
     private void AddStudent()
