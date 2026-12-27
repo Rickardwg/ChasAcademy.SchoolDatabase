@@ -154,14 +154,10 @@ internal class DatabaseInitializer
                         CONSTRAINT FK_Grade_GradeScale
                         FOREIGN KEY (GradeLetter)
                         REFERENCES dbo.GradeScale(GradeLetter)
-                    StudentId INT NOT NULL,
-                        CONSTRAINT FK_Grade_Student
-                        FOREIGN KEY (StudentId)
-                        REFERENCES dbo.Student(StudentId),
-                    CourseId INT NOT NULL,
-                        CONSTRAINT FK_Grade_Course
-                        FOREIGN KEY (CourseId)
-                        REFERENCES dbo.Course(CourseId),
+                    CourseRegistrationId INT NOT NULL,
+                        CONSTRAINT FK_Grade_CourseRegistration
+                        FOREIGN KEY (CourseRegistrationId)
+                        REFERENCES dbo.CourseRegistration(CourseRegistrationId),
                     TeacherId INT NOT NULL,
                         CONSTRAINT FK_Grade_Staff
                         FOREIGN KEY (TeacherId)
