@@ -236,6 +236,30 @@ internal class ConsoleView
         Console.ReadKey();
     }
 
+    public void ShowDepartmentCosts(IReadOnlyList<DepartmentCostsDto> dtos)
+    {
+        var table = new Table()
+            .Title("[bold white]Department costs[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Department[/]");
+        table.AddColumn("[white]Total salary[/]");
+        table.AddColumn("[white]Average salary[/]");
+        table.AddColumn("[white]Employees[/]");
+
+        foreach (DepartmentCostsDto dto in dtos)
+        {
+            table.AddRow(
+                $"[white]{Markup.Escape(dto.DepartmentName)}[/]",
+                $"[white]{dto.TotalMonthlySalary:0.00}[/]",
+                $"[white]{dto.AverageSalary?.ToString("0.00") ?? "-"}[/]",
+                $"[white]{dto.EmployeeCount}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()
