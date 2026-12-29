@@ -310,4 +310,41 @@ internal class SchoolService(SchoolDbContext context)
 
         return dtos;
     }
+
+    public IReadOnlyList<TeacherGradeCountDto> GetTeacherCounts()
+    {
+        const string sql =
+            """
+            SELECT
+                Staff.FirstName
+                Staff.LastName
+                COUNT(Grade.GradeId) AS GradeCount
+            FROM dbo.Staff
+            INNER JOIN dbo.JobTitle
+                ON JobTitle.JobTitleId = Staff.JobTitleID
+                AND JobTitle.IsTeacher = 1
+            LEFT JOIN dbo.Grade
+                ON Grade.TeacherId = Staff.StaffId
+            GROUP BY Staff.StaffId, Staff.FirstName, Staff.LastName
+            ORDER BY Staff.LastName, Staff.FirstName;
+            """;
+
+        using var connection = new SqlConnection(sql);
+        connection.Open();
+
+        using var command = new SqlCommand(sql, connection);
+        using SqlDataReader reader = command.ExecuteReader();
+
+        List<TeacherGradeCountDto> dtos = [];
+
+        while (reader.Read())
+        {
+            dtos.Add(new TeacherGradeCountDto(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetInt32(2)));
+        }
+
+        return dtos;
+    }
 }
