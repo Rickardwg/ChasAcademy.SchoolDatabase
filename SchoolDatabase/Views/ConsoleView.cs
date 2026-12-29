@@ -260,6 +260,26 @@ internal class ConsoleView
         Console.ReadKey();
     }
 
+    public void ShowTeacherGradeCounts(IReadOnlyList<TeacherGradeCountDto> dtos)
+    {
+        var table = new Table()
+            .Title("[bold white]Grades per teacher[/]")
+            .BorderColor(Color.White)
+            .RoundedBorder();
+        table.AddColumn("[white]Teacher[/]");
+        table.AddColumn("[white]Grades[/]");
+
+        foreach (TeacherGradeCountDto dto in dtos)
+        {
+            table.AddRow(
+                $"[white]{Markup.Escape($"{dto.FirstName} {dto.LastName}")}[/]",
+                $"[white]{dto.GradeCount}[/]");
+        }
+
+        AnsiConsole.Write(table);
+        Console.ReadKey();
+    }
+
     public StudentSortKey ReadStudentSortKey()
     {
         return AnsiConsole.Prompt(new SelectionPrompt<StudentSortKey>()

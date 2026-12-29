@@ -37,6 +37,9 @@ internal enum MenuAction
     [Display(Name = "Show monthly department costs")]
     ShowDepartmentCosts,
 
+    [Display(Name = "Show grades per teacher")]
+    ShowTeacherGradeCount,
+
     [Display(Name = "Add new student")]
     AddStudent,
 
