@@ -311,7 +311,7 @@ internal class SchoolService(SchoolDbContext context)
         return dtos;
     }
 
-    public IReadOnlyList<TeacherGradeCountDto> GetTeacherCounts()
+    public IReadOnlyList<TeacherGradeCountDto> GetTeacherGradeCounts()
     {
         const string sql =
             """
