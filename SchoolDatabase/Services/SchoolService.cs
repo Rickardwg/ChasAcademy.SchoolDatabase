@@ -316,12 +316,12 @@ internal class SchoolService(SchoolDbContext context)
         const string sql =
             """
             SELECT
-                Staff.FirstName
-                Staff.LastName
+                Staff.FirstName,
+                Staff.LastName,
                 COUNT(Grade.GradeId) AS GradeCount
             FROM dbo.Staff
             INNER JOIN dbo.JobTitle
-                ON JobTitle.JobTitleId = Staff.JobTitleID
+                ON JobTitle.JobTitleId = Staff.JobTitleId
                 AND JobTitle.IsTeacher = 1
             LEFT JOIN dbo.Grade
                 ON Grade.TeacherId = Staff.StaffId
@@ -329,7 +329,7 @@ internal class SchoolService(SchoolDbContext context)
             ORDER BY Staff.LastName, Staff.FirstName;
             """;
 
-        using var connection = new SqlConnection(sql);
+        using var connection = new SqlConnection(_connectionString);
         connection.Open();
 
         using var command = new SqlCommand(sql, connection);
