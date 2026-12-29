@@ -274,4 +274,40 @@ internal class SchoolService(SchoolDbContext context)
 
         return dtos;
     }
+
+    public IReadOnlyList<DepartmentCostsDto> GetDepartmentCosts()
+    {
+        const string sql =
+            """
+            SELECT
+                Department.Name AS DepartmentName,
+                SUM(Staff.MonthlySalary) AS TotalMonthlySalary,
+                AVG(Staff.MonthlySalary) AS AverageSalary,
+                COUNT(Staff.StaffId) AS EmployeeCount
+            FROM dbo.Department
+            LEFT JOIN dbo.Staff
+                ON Staff.DepartmentId = Department.DepartmentId
+            GROUP BY Department.DepartmentId, Department.Name
+            ORDER BY Department.Name;
+            """;
+
+        using var connection = new SqlConnection(_connectionString);
+        connection.Open();
+
+        using var command = new SqlCommand(sql, connection);
+        using SqlDataReader reader = command.ExecuteReader();
+
+        List<DepartmentCostsDto> dtos = [];
+
+        while (reader.Read())
+        {
+            dtos.Add(new DepartmentCostsDto(
+                reader.GetString(0),
+                reader.IsDBNull(1) ? 0 : reader.GetDecimal(1),
+                reader.IsDBNull(2) ? null : reader.GetDecimal(2),
+                reader.GetInt32(3)));
+        }
+
+        return dtos;
+    }
 }
