@@ -62,6 +62,10 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
                     ShowDepartmentCosts();
                     break;
 
+                case MenuAction.ShowTeacherGradeCount:
+                    ShowTeacherGradeCount();
+                    break;
+
                 case MenuAction.AddStudent:
                     AddStudent();
                     break;
@@ -137,6 +141,12 @@ internal class ApplicationController(ConsoleView view, SchoolService service)
     {
         IReadOnlyList<DepartmentCostsDto> dtos = _service.GetDepartmentCosts();
         _view.ShowDepartmentCosts(dtos);
+    }
+
+    private void ShowTeacherGradeCount()
+    {
+        IReadOnlyList<TeacherGradeCountDto> dtos = _service.GetTeacherGradeCounts();
+        _view.ShowTeacherGradeCounts(dtos);
     }
 
     private void AddStudent()
