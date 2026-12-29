@@ -34,6 +34,9 @@ internal enum MenuAction
     [Display(Name = "Show students awaiting grades")]
     ShowStudentsAwaitingGrades,
 
+    [Display(Name = "Show monthly department costs")]
+    ShowDepartmentCosts,
+
     [Display(Name = "Add new student")]
     AddStudent,
 
